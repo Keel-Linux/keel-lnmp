@@ -61,8 +61,10 @@ keel assemble "$BT_APPLIANCE" --rootfs "$BT_ROOTFS" --cache-dir "$BT_CACHE_DIR" 
 log "installing the spec, the secrets and the conf into $BT_ROOTFS"
 install -D -m 0644 /dev/null "$BT_ROOTFS/var/lib/turnkey-info/inithooks.service/lxc"
 install -d -m 0700 "$BT_ROOTFS/etc/keel/secrets"
-bt_random_password > "$BT_ROOTFS/etc/keel/secrets/root_password"
-chmod 0600 "$BT_ROOTFS/etc/keel/secrets/root_password"
+for secret in root_password db_password; do
+    bt_random_password > "$BT_ROOTFS/etc/keel/secrets/$secret"
+    chmod 0600 "$BT_ROOTFS/etc/keel/secrets/$secret"
+done
 for target in $(bt_spec_targets "$BT_ROOTFS"); do
     install -D -m 0600 "$BT_SPEC" "$target"
 done
