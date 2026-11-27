@@ -1,6 +1,7 @@
 # Instance spec of the boot test (format: docs/spec.md of the keel
 # repository). IPv6 first, from the bridge; no certificate request; the
-# root password is a file the test writes into the rootfs before booting.
+# root password and the MariaDB password are files the test writes into the
+# rootfs before booting.
 #
 # The values are what a container assembled from the lnmp layer must look
 # like once its first boot has finished, so `keel diff` finding no drift
@@ -50,6 +51,13 @@ overlays:
 secrets:
   root_password:
     file: /etc/keel/secrets/root_password
+  # Renders to DB_PASS: 35mysqlpass gives it to the MariaDB account
+  # 'admin'. With no DB_PASS, a first boot that nobody can answer leaves
+  # that question to keel-init and the init fence stays up (inithooks
+  # 2.3.6+keel42, keel 0.23.118): port 80 then shows the fence page, not
+  # the site.
+  db_password:
+    file: /etc/keel/secrets/db_password
 
 hub:
   api_key: skip
